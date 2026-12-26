@@ -500,8 +500,11 @@ pub fn view() -> View {
     }
 }
 
-/// Only this application's Flatpak installation delegates updates to the package manager.
+/// Never replace a personal build with an upstream distribution.
 fn managed_install() -> bool {
+    if launcher::PERSONAL_BUILD {
+        return true;
+    }
     static MANAGED: OnceLock<bool> = OnceLock::new();
     *MANAGED.get_or_init(|| {
         cfg!(target_os = "linux") && owns_flatpak_sandbox(std::path::Path::new("/.flatpak-info"))

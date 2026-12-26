@@ -53,6 +53,7 @@ mod sign_in_fixture;
 pub mod video_settings;
 mod view;
 mod worlds_tab;
+#[cfg(test)]
 mod xbox_presence;
 
 use auth::AuthSupervisor;

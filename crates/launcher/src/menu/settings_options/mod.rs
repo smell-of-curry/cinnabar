@@ -221,6 +221,24 @@ impl SettingsOptions {
         let Some(definition) = SETTINGS_OPTIONS.get(index) else {
             return 0;
         };
+        if crate::PERSONAL_BUILD
+            && matches!(
+                definition.id,
+                SettingId::CinnabarVisible
+                    | SettingId::CinnabarBadges
+                    | SettingId::DiscordPresence
+                    | SettingId::DiscordServerDetails
+                    | SettingId::DiscordPartySize
+                    | SettingId::DiscordAllowJoins
+                    | SettingId::DiscordTimestamp
+                    | SettingId::AutoUpdateEnabled
+                    | SettingId::InstallUpdatesOnQuit
+                    | SettingId::ModUpdateChecks
+                    | SettingId::ModAutoUpdate
+            )
+        {
+            return 0;
+        }
         let value = self.saved_or_default(definition);
         if definition.id == SettingId::GraphicsApi
             && !graphics_api::visible(value as usize, crate::graphics_backend::Platform::current())
@@ -285,4 +303,25 @@ pub fn volume_settings() -> impl Iterator<Item = &'static SettingDefinition> {
     SETTINGS_OPTIONS
         .iter()
         .filter(|option| option.volume.is_some())
+}
+
+#[test]
+fn personal_build_ignores_saved_sharing_preferences() {
+    let mut settings = SettingsOptions::default();
+    for id in [
+        SettingId::CinnabarVisible,
+        SettingId::CinnabarBadges,
+        SettingId::DiscordPresence,
+        SettingId::DiscordAllowJoins,
+        SettingId::DiscordServerDetails,
+        SettingId::DiscordPartySize,
+        SettingId::DiscordTimestamp,
+        SettingId::AutoUpdateEnabled,
+        SettingId::InstallUpdatesOnQuit,
+        SettingId::ModUpdateChecks,
+        SettingId::ModAutoUpdate,
+    ] {
+        settings.set(id.index(), 1);
+        assert_eq!(settings.value(id), 0, "{id:?}");
+    }
 }

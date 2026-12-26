@@ -30,6 +30,9 @@ pub fn cached(root: &Path) -> Option<Catalog> {
 
 /// Downloads a fresh catalog and each supported item's verified assets on a wardrobe worker.
 pub fn refresh(root: &Path) -> Result<(), String> {
+    if launcher::PERSONAL_BUILD {
+        return Ok(());
+    }
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()

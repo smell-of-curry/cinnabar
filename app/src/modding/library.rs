@@ -25,12 +25,8 @@ pub(super) fn configure(
     removal: removal::Client,
     authority: Arc<launcher_host::marketplace::Guard>,
 ) {
-    let marketplace = launcher_host::marketplace::Service::start::<backend::AppBackend>(
-        mods.clone(),
-        authority.clone(),
-    )
-    .map_err(|error| warn!("Marketplace downloads unavailable: {error}"))
-    .ok();
+    // Local mods retain their permission checks. No marketplace worker or account delivery.
+    let marketplace = None;
     match Service::start::<backend::AppBackend>(
         mods,
         registration,

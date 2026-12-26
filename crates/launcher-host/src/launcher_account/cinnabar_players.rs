@@ -219,7 +219,9 @@ impl Lookups {
 /// Starts the lookup worker; it stops when the returned sender is dropped.
 pub(super) fn start(socket_dir: PathBuf, shared: Arc<Mutex<Snapshot>>) -> Sender<Roster> {
     let (rosters, requests) = unbounded();
-    thread::spawn(move || run(&socket_dir, &shared, &requests));
+    if !launcher::PERSONAL_BUILD {
+        thread::spawn(move || run(&socket_dir, &shared, &requests));
+    }
     rosters
 }
 

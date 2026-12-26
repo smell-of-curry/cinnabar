@@ -1,6 +1,5 @@
 //! Launcher services driven after the app supplies its session observations.
 use super::*;
-use launcher::menu::settings_options::CINNABAR_VISIBILITY_OPTION;
 /// The cadence of launcher service work nothing waits on: core exit checks, and the service
 /// pass during play behind a hidden menu.
 pub(super) const SERVICE_POLL_INTERVAL: std::time::Duration = std::time::Duration::from_millis(16);
@@ -35,7 +34,7 @@ impl MenuRuntime {
         &mut self,
         commands: &mut Commands,
         client_cache_enabled: bool,
-        player_runtime: &client_state::PlayerRuntime,
+        _player_runtime: &client_state::PlayerRuntime,
         in_session: bool,
         launcher: Option<ResMut<LauncherCoreSlot>>,
         launcher_account: Option<ResMut<launcher_account::LauncherAccount>>,
@@ -74,17 +73,6 @@ impl MenuRuntime {
         }
         match launcher_account {
             Some(mut account) => {
-                let options = self.settings_snapshot().0;
-                account.set_cinnabar_api(
-                    options.update_preferences().channel,
-                    options.value(CINNABAR_VISIBILITY_OPTION.id) != 0,
-                );
-                account.set_xbox_presence(xbox_presence::state(
-                    in_session,
-                    player_runtime.facts.world_default_game_mode(),
-                    self.presence_address(),
-                    self.presence_is_featured(),
-                ));
                 self.sync_account_control(&mut account.0);
             }
             None => {

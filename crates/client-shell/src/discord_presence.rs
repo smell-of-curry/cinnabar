@@ -20,6 +20,9 @@ struct DiscordPresence {
 }
 
 pub fn configure(app: &mut App) {
+    if launcher::PERSONAL_BUILD {
+        return;
+    }
     let value = std::env::var(rich_presence::APPLICATION_ID_ENV);
     let application_id = match &value {
         Ok(value) => rich_presence::application_id(Some(value)),

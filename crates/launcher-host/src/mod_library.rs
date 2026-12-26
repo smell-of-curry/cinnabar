@@ -70,7 +70,6 @@ impl Service {
         interval: Duration,
         mut retire: impl FnMut(&B::Receipt) -> Result<B::Permit, String> + Send + 'static,
     ) -> std::io::Result<Self> {
-        let staging = mods.join(".updates");
         let (commands, incoming) = unbounded();
         let (outgoing, published) = unbounded();
         std::thread::Builder::new()
@@ -97,14 +96,7 @@ impl Service {
         Ok(Self {
             commands,
             published,
-            updates: crate::mod_updates::Checker::start(
-                staging,
-                B::MAX_SOURCE_BYTES,
-                B::HOST_REVISION,
-                B::MOD_API_REVISIONS_JSON,
-            )
-            .map_err(|error| tracing::warn!("Mod update checks unavailable: {error}"))
-            .ok(),
+            updates: None,
             marketplace_offers: Vec::new(),
             checks: false,
             automatic: false,

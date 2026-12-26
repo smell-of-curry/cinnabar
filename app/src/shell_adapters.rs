@@ -54,7 +54,9 @@ pub(crate) fn drive_menu_services(
     if menu.language_pending() {
         menu.sync_language(&mut runtime);
     }
-    if let Some(account) = launcher_account.as_deref() {
+    if !launcher::PERSONAL_BUILD
+        && let Some(account) = launcher_account.as_deref()
+    {
         client_shell::menu::sync_cinnabar_players(account, &mut runtime);
     }
     if let Some(worlds) = local_worlds.as_deref() {

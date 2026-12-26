@@ -40,27 +40,16 @@ func TestPresenceCleanupRetainsCredentialLifetime(t *testing.T) {
 	}
 }
 
-func TestPresenceOwnershipIsExplicit(t *testing.T) {
-	session, err := parseFlags([]string{"-control-status"}, io.Discard)
-	if err != nil || session.xboxPresence {
-		t.Fatalf("session took presence ownership: %v", err)
+func TestPersonalBuildRejectsPresenceFlags(t *testing.T) {
+	for _, flag := range []string{"-xbox-presence", "-cinnabar-api"} {
+		for _, args := range [][]string{{flag}, {"-control-status", flag}} {
+			if _, err := parseFlags(args, io.Discard); err == nil {
+				t.Fatalf("accepted %v", args)
+			}
+		}
 	}
-	owner, err := parseFlags([]string{"-control-status", "-xbox-presence"}, io.Discard)
-	if err != nil || !owner.xboxPresence {
-		t.Fatalf("account did not take presence ownership: %v", err)
-	}
-	if _, err := parseFlags([]string{"-xbox-presence"}, io.Discard); err == nil {
-		t.Fatal("presence accepted without account control")
-	}
-}
-
-func TestOnlyAccountCoresConnectToTheCinnabarAPI(t *testing.T) {
-	owner, err := parseFlags([]string{"-control-status", "-cinnabar-api"}, io.Discard)
-	if err != nil || !owner.cinnabarAPI {
-		t.Fatalf("account did not own the Cinnabar API connection: %v", err)
-	}
-	if _, err := parseFlags([]string{"-cinnabar-api"}, io.Discard); err == nil {
-		t.Fatal("Cinnabar API accepted without account control")
+	if _, err := parseFlags([]string{"-socket-dir", "run", "-control-status"}, io.Discard); err != nil {
+		t.Fatal(err)
 	}
 }
 

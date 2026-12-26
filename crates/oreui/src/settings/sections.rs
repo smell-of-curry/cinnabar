@@ -490,11 +490,10 @@ fn general(content: &mut Content<'_, '_>) -> Result<(), PaintError> {
         "menu.general.tab.pause.description",
     )?;
     options(content, SettingPanel::GeneralPause)?;
-    content.heading(
-        "menu.general.tab.network.title",
-        "menu.general.tab.network.description",
+    content.label_text(
+        "Privacy",
+        "Cinnabar Personal keeps player lists local. Cinnabar badges, shared cosmetics and presence are off.",
     )?;
-    options(content, SettingPanel::GeneralNetwork)?;
     if content.view.replays.available {
         content.heading(
             "Replays",
@@ -582,17 +581,10 @@ fn chat(content: &mut Content<'_, '_>) -> Result<(), PaintError> {
 }
 
 fn discord(content: &mut Content<'_, '_>) -> Result<(), PaintError> {
-    content.heading(
-        SettingSection::Discord.title(),
-        "discord.settings.description",
-    )?;
-    options(content, SettingPanel::Discord)?;
-    content.heading(
-        "discord.settings.details.title",
-        "discord.settings.details.description",
-    )?;
-    options(content, SettingPanel::DiscordDetails)?;
-    reset(content, SettingsGroup::Discord, "discord.settings.reset")
+    content.label_text(
+        "Discord",
+        "Cinnabar Personal does not publish activity or register Discord joins.",
+    )
 }
 
 #[cfg(test)]

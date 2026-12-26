@@ -44,7 +44,7 @@ pub(super) fn exchange(
     time: &Time<Real>,
     state: &mut State,
 ) -> Updates {
-    let Some(account) = account else {
+    let Some(account) = account.filter(|_| !launcher::PERSONAL_BUILD) else {
         cosmetics::set_ownership("", &[]);
         return Updates::default();
     };

@@ -151,7 +151,7 @@ pub struct Preferences {
 impl Preferences {
     /// Shared defaults for the saved settings and the host's initial session state.
     pub const DEFAULT: Self = Self {
-        checks: true,
+        checks: false,
         install_on_quit: false,
         channel: Channel::Beta,
     };

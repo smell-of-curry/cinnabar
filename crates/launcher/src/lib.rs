@@ -1,5 +1,9 @@
 //! Engine-independent launcher models shared by app services and client presentation.
 
+/// This fork excludes optional sharing and downloads even if old preferences request them.
+/// The Go account core separately rejects both presence flags.
+pub const PERSONAL_BUILD: bool = true;
+
 /// The product name as a literal, for `concat!` in compile-time text.
 #[macro_export]
 macro_rules! product_name {
@@ -63,7 +67,7 @@ pub mod test_support;
 pub fn window_title(override_title: Option<&str>) -> String {
     override_title
         .filter(|title| !title.trim().is_empty())
-        .unwrap_or(PRODUCT_NAME)
+        .unwrap_or("Cinnabar Personal")
         .to_owned()
 }
 
@@ -72,7 +76,7 @@ mod embedding_tests {
     #[test]
     fn window_title_accepts_nonempty_override_and_keeps_default() {
         for value in [None, Some(""), Some("  ")] {
-            assert_eq!(super::window_title(value), super::PRODUCT_NAME);
+            assert_eq!(super::window_title(value), "Cinnabar Personal");
         }
         assert_eq!(super::window_title(Some("Zeno Client")), "Zeno Client");
     }

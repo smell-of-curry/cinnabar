@@ -529,7 +529,7 @@ fn user_roots(
         Platform::MacOs => {
             let home = required_home(environment, "macOS")?;
             require_absolute(home, Platform::MacOs, "HOME", "macOS")?;
-            let root = home.join("Library/Application Support").join(APP_DIR);
+            let root = home.join("Library/Application Support/Cinnabar Personal");
             Ok((root.clone(), root.clone(), root.join("run")))
         }
         Platform::Linux => {

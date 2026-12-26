@@ -10,6 +10,12 @@ use ui_engine::engine::screen::PaintError;
 
 /// Groups app update controls and independently available mod update preferences.
 pub(super) fn draw(content: &mut Content<'_, '_>) -> Result<(), PaintError> {
+    if launcher::PERSONAL_BUILD {
+        return content.label_text(
+            "Cinnabar Personal",
+            "Install reviewed builds manually. App and mod update checks are off.",
+        );
+    }
     content.heading("Updates", "")?;
     app(content)?;
     content.heading("Mods", "")?;

@@ -1,3 +1,5 @@
+> **[Cinnabar Personal](PERSONAL.md)** is an independent personal fork. Read the fork notes first. The release links, update instructions and service descriptions below refer to upstream Cinnabar.
+
 # Cinnabar
 
 > NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

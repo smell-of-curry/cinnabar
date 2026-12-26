@@ -17,7 +17,6 @@ import (
 	"github.com/hashimthearab/rust-mcbe/core/authcache"
 	"github.com/hashimthearab/rust-mcbe/core/authflow"
 	"github.com/hashimthearab/rust-mcbe/core/catalog"
-	"github.com/hashimthearab/rust-mcbe/core/cinnabarapi"
 	"github.com/hashimthearab/rust-mcbe/core/control"
 	"github.com/hashimthearab/rust-mcbe/core/internal/corelog"
 	_ "github.com/hashimthearab/rust-mcbe/core/internal/httphealth"
@@ -130,7 +129,7 @@ func (opts options) process() string {
 		return "auth-events"
 	case opts.catalogFile != "":
 		return "catalog"
-	case opts.xboxPresence:
+	case opts.controlStatus && opts.upstream == "":
 		return "account"
 	case opts.upstream != "":
 		return "game"
@@ -156,8 +155,8 @@ func parseFlags(args []string, stderr io.Writer) (options, error) {
 	flags.Uint64Var(&opts.resourcePackCacheQuota, "resource-pack-cache-quota-bytes", packcache.DefaultQuota, "maximum resource-pack cache bytes (requires -resource-pack-cache-dir)")
 	flags.StringVar(&opts.installedResourcePackDir, "installed-resource-pack-dir", "", "reuse installed resource-pack archives that match an offered pack's UUID, version and size")
 	flags.BoolVar(&opts.controlStatus, "control-status", false, "enable the local read-only Status v1 control endpoint")
-	flags.BoolVar(&opts.xboxPresence, "xbox-presence", false, "own Xbox title presence for the account (requires -control-status)")
-	flags.BoolVar(&opts.cinnabarAPI, "cinnabar-api", false, "connect the account to the Cinnabar API once the control client configures it (requires -control-status)")
+	flags.BoolVar(&opts.xboxPresence, "xbox-presence", false, "unsupported in personal builds")
+	flags.BoolVar(&opts.cinnabarAPI, "cinnabar-api", false, "unsupported in personal builds")
 	flags.StringVar(&opts.serverTrustFile, "server-trust-file", "", "ask the control client before joining an unknown http NetherNet server, remembering trusted ones in this file (requires -control-status)")
 	flags.BoolVar(&opts.upstreamClientCache, "upstream-client-cache", false, "advertise client-cache capability upstream; enable only when the connecting client owns a verified blob cache")
 	corelog.LevelFlag(flags, &opts.logLevel)
@@ -170,6 +169,9 @@ func parseFlags(args []string, stderr io.Writer) (options, error) {
 	}
 	if opts.cinnabarAPI && !opts.controlStatus {
 		return options{}, errors.New("cinnabar-api requires -control-status")
+	}
+	if opts.cinnabarAPI || opts.xboxPresence {
+		return options{}, errors.New("presence services disabled in this build")
 	}
 	if opts.serverTrustFile != "" && !opts.controlStatus {
 		return options{}, errors.New("server-trust-file requires -control-status")
@@ -442,18 +444,7 @@ func runWithResourcePackCacheFactory(
 			Store: statusStore, Selector: selector, Transfers: transfers,
 			ArtworkDir: artworkDir, CacheFile: cacheFile, Logger: logger,
 		})
-		if opts.xboxPresence {
-			presence := service.StartPresence(ctx)
-			defer presence.Close()
-			controlServer.SetPresence(presence.Set)
-		}
-		if opts.cinnabarAPI {
-			api := service.StartCinnabarAPI(ctx, func(release cinnabarapi.Release) {
-				statusStore.ObserveCinnabarRelease(release)
-			})
-			defer api.Close()
-			controlServer.SetCinnabarAPI(api)
-		}
+		// Personal builds never attach a presence service to the account control socket.
 		controlServer.SetLogger(logger)
 		controlServer.SetServices(launcherControl{service})
 		sessionTarget = service.SessionTarget

@@ -124,7 +124,7 @@ func TestProcessLabelNamesTheCoreMode(t *testing.T) {
 	}{
 		{[]string{"-auth-events", "-auth-cache", "token.json"}, "auth-events"},
 		{[]string{"-catalog-file", "catalog.json", "-auth-cache", "token.json"}, "catalog"},
-		{[]string{"-socket-dir", "run", "-control-status", "-xbox-presence"}, "account"},
+		{[]string{"-socket-dir", "run", "-control-status"}, "account"},
 		{[]string{"-socket-dir", "run", "-control-status", "-upstream", "localhost:19132"}, "game"},
 		{[]string{"-socket-dir", "run"}, "bedrock-core"},
 	} {

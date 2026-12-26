@@ -1,4 +1,4 @@
-//! Presence and Cinnabar API reporting must leave the account event worker running.
+//! Account events must keep running without issuing presence or Cinnabar API requests.
 use super::*;
 use std::{
     io::{Read, Write},
@@ -7,7 +7,7 @@ use std::{
 };
 
 #[test]
-fn presence_reporting_keeps_account_events_running() {
+fn personal_build_polls_only_account_events() {
     let dir = std::env::temp_dir().join(format!("presence-poll-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let listener = UnixListener::bind(dir.join("control.sock")).unwrap();
@@ -49,12 +49,6 @@ fn presence_reporting_keeps_account_events_running() {
     });
     let shared = Arc::new(Mutex::new(Snapshot {
         joining: true,
-        cinnabar_api: Some(bridge::CinnabarApiConfig {
-            client_version: "0.1.18".into(),
-            client_build: 42,
-            channel: "beta".into(),
-            visible: true,
-        }),
         ..Default::default()
     }));
     let (requests, receiver) = bounded(1);
@@ -72,8 +66,8 @@ fn presence_reporting_keeps_account_events_running() {
         completed.is_ok(),
         "presence reporting stopped the account worker"
     );
-    assert_eq!(first.unwrap(), "presence.v1");
-    assert_eq!(second.unwrap(), "cinnabar_api.v1");
+    assert_eq!(first.unwrap(), "events.v1");
+    assert_eq!(second.unwrap(), "events.v1");
     assert_eq!(third.unwrap(), "events.v1");
     assert_eq!(
         shared.lock().unwrap().account.as_ref().unwrap().state,

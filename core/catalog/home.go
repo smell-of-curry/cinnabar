@@ -10,6 +10,7 @@ import (
 	"sync"
 
 	"github.com/hashimthearab/rust-mcbe/core/authcache"
+	"github.com/hashimthearab/rust-mcbe/core/internal/bridgecontract"
 	"github.com/hashimthearab/rust-mcbe/core/internal/locale"
 	"github.com/sandertv/gophertunnel/minecraft/service"
 	"github.com/sandertv/gophertunnel/minecraft/service/persona"
@@ -190,8 +191,14 @@ func HomeFeed(ctx context.Context, account *authcache.Account, session *Messagin
 	return home, nil
 }
 
-// ReportMessageEvent posts one messaging event (Impression, Click, Dismiss, ...).
+// ReportMessageEvent syncs explicit inbox mutations. Do not report ad engagement.
 func ReportMessageEvent(ctx context.Context, account *authcache.Account, session *MessagingSession, event MessageEvent) error {
+	switch event.Type {
+	case bridgecontract.MessageEventReadAll, bridgecontract.MessageEventDeleteAllRead, bridgecontract.MessageEventDelete:
+		// Allow only deliberate mailbox changes, including when new event kinds are added.
+	default:
+		return nil
+	}
 	if account == nil {
 		return errNoAccount
 	}

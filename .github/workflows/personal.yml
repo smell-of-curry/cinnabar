@@ -1,0 +1,90 @@
+name: Personal macOS
+on:
+  push:
+    branches: [personal/macos-private]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: personal-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.repository == 'smell-of-curry/cinnabar'
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      BUNDLE_ID: io.github.smell-of-curry.cinnabar.personal
+      CINNABAR_BUILD_COMMIT: ${{ github.sha }}
+      CINNABAR_MSA_CLIENT_ID: ${{ vars.CINNABAR_MSA_CLIENT_ID }}
+      GOTOOLCHAIN: local
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Install build tools
+        run: |
+          test "$(uname -m)" = arm64
+          rustup toolchain install
+          brew install librsvg
+      - name: Check the Go privacy boundary
+        run: |
+          go test ./core/cmd/bedrock-core ./core/catalog ./core/authcache
+          go -C core mod verify
+      - name: Build the release client and all helpers from source
+        run: |
+          make package-binaries
+          bash packaging/macos/build-app.sh
+          cd .local/dist/macos-release
+          mv Cinnabar.app 'Cinnabar Personal.app'
+          bash ../../../packaging/macos/sign-notarize.sh 'Cinnabar Personal.app'
+      - name: Verify bundle identity and exercise the packaged binaries
+        run: |
+          app="$PWD/.local/dist/macos-release/Cinnabar Personal.app"
+          bin="$app/Contents/MacOS"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = "$BUNDLE_ID"
+          codesign --verify --deep --strict "$app"
+          "$bin/cinnabar" --update-build-info
+          "$bin/cinnabar" --help | grep -F -- '--help'
+          for flag in -cinnabar-api -xbox-presence; do
+            if "$bin/bedrock-core" -control-status "$flag" > core.log 2>&1; then exit 1; fi
+            grep -F 'presence services disabled in this build' core.log
+          done
+          go version -m "$bin/bedrock-core" | grep -F "vcs.revision=$GITHUB_SHA"
+          for file in "$bin"/* "$app/Contents/Resources/prep-kit/bin/assetc"; do
+            lipo "$file" -verify_arch arm64
+            if LC_ALL=C grep -aFq 'api.cinnabar.gg' "$file"; then
+              echo "::error::Cinnabar API origin found in $file"
+              exit 1
+            fi
+          done
+          ditto -c -k --keepParent "$app" Cinnabar-Personal-arm64.zip
+          shasum -a 256 Cinnabar-Personal-arm64.zip | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: personal-macos-arm64
+          path: |
+            Cinnabar-Personal-arm64.zip
+            SHA256SUMS.txt
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+  privacy:
+    if: github.repository == 'smell-of-curry/cinnabar'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check sharing preferences, account polling and isolated storage
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libwayland-dev libxkbcommon-dev libasound2-dev libudev-dev
+          rustup toolchain install
+          cargo test --locked -p launcher -p launcher-host --lib -- personal_build resolves_macos_app_bundle the_launcher_core_serves_control_and_signs_in_only_when_validated

@@ -310,7 +310,9 @@ fn resolves_macos_app_bundle() {
     );
     assert_eq!(
         layout.resource_pack_cache_dir(),
-        PathBuf::from("/Users/dev/Library/Application Support/Cinnabar/resource-packs/v1/objects")
+        PathBuf::from(
+            "/Users/dev/Library/Application Support/Cinnabar Personal/resource-packs/v1/objects"
+        )
     );
 }
 

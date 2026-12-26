@@ -75,9 +75,6 @@ struct Snapshot {
     home_wake: Option<Sender<()>>,
     /// Wakes Profile independently when its account identity changes.
     profile_wake: Option<Sender<()>>,
-    xbox_presence: bridge::XboxPresenceState,
-    /// The Cinnabar API identity and visibility the events worker keeps the core configured with.
-    cinnabar_api: Option<bridge::CinnabarApiConfig>,
     shared_players: shared_players::Exchange,
     /// Roster identifiers the API reports as Cinnabar players; replaced whole on change.
     cinnabar_players: Arc<std::collections::HashSet<String>>,
@@ -206,7 +203,9 @@ impl LauncherAccount {
         let (shared, dir, until) = (Arc::clone(&snapshot), socket_dir.clone(), stop.clone());
         let (art, wake) = (artwork.clone(), home_wake.clone());
         thread::spawn(move || feeds::poll_home(&dir, &art, wake, &shared, &until, &home_changes));
-        let _ = shared_players::start(socket_dir.clone(), Arc::clone(&snapshot), stop.clone());
+        if !launcher::PERSONAL_BUILD {
+            let _ = shared_players::start(socket_dir.clone(), Arc::clone(&snapshot), stop.clone());
+        }
         let (shared, dir) = (Arc::clone(&snapshot), socket_dir.clone());
         thread::spawn(move || {
             profile_worker::poll(&dir, &artwork, &shared, &stop, &profile_requests)
@@ -223,30 +222,6 @@ impl LauncherAccount {
             _alive: alive,
             socket_dir,
         }
-    }
-
-    /// Publishes the newest committed world activity for the control worker.
-    pub fn set_xbox_presence(&self, state: bridge::XboxPresenceState) {
-        publish(&self.snapshot, |snapshot| snapshot.xbox_presence = state);
-    }
-
-    /// Keeps the core's Cinnabar API connection on `channel`, showing this player when `visible`.
-    pub fn set_cinnabar_api(&self, channel: update_manifest::channel::Channel, visible: bool) {
-        self.with(|snapshot| {
-            if snapshot
-                .cinnabar_api
-                .as_ref()
-                .is_some_and(|config| config.channel == channel.name() && config.visible == visible)
-            {
-                return;
-            }
-            snapshot.cinnabar_api = Some(bridge::CinnabarApiConfig {
-                client_version: env!("CARGO_PKG_VERSION").to_owned(),
-                client_build: update_manifest::build_number(),
-                channel: channel.name().to_owned(),
-                visible,
-            });
-        });
     }
 
     /// Asks which of the server roster's identities are Cinnabar players when `(session, revision)` is new;
@@ -348,9 +323,6 @@ fn poll_events(socket_dir: &std::path::Path, shared: &Mutex<Snapshot>, requests:
     let Some(runtime) = runtime() else {
         return;
     };
-    let mut sent_presence = None;
-    let mut presence_failed = false;
-    let mut sent_cinnabar = None;
     let mut seen_release = None;
     let mut ping_due = Instant::now();
     let mut pinged: Arc<[String]> = Arc::default();
@@ -370,46 +342,6 @@ fn poll_events(socket_dir: &std::path::Path, shared: &Mutex<Snapshot>, requests:
             }
             Err(crossbeam_channel::RecvTimeoutError::Disconnected) => return,
             Err(crossbeam_channel::RecvTimeoutError::Timeout) => {}
-        }
-        let presence = shared
-            .lock()
-            .unwrap_or_else(|poison| poison.into_inner())
-            .xbox_presence
-            .clone();
-        if sent_presence.as_ref() != Some(&presence) {
-            let sent = runtime.block_on(async {
-                tokio::time::timeout(
-                    Duration::from_secs(2),
-                    bridge::report_xbox_presence(socket_dir, &presence),
-                )
-                .await
-            });
-            if matches!(sent, Ok(Ok(()))) {
-                sent_presence = Some(presence);
-                presence_failed = false;
-            } else if !presence_failed {
-                tracing::warn!("Xbox presence control unavailable; retrying");
-                presence_failed = true;
-            }
-        }
-        let cinnabar = shared
-            .lock()
-            .unwrap_or_else(|poison| poison.into_inner())
-            .cinnabar_api
-            .clone();
-        if let Some(config) = &cinnabar
-            && sent_cinnabar.as_ref() != Some(config)
-        {
-            let sent = runtime.block_on(async {
-                tokio::time::timeout(
-                    Duration::from_secs(2),
-                    bridge::configure_cinnabar_api(socket_dir, config),
-                )
-                .await
-            });
-            if matches!(sent, Ok(Ok(()))) {
-                sent_cinnabar = Some(config.clone());
-            }
         }
         let generation = auth_generation(shared);
         if let Ok(events) = runtime.block_on(bridge::poll_events(socket_dir)) {
