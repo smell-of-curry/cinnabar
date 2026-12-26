@@ -1,0 +1,29 @@
+name: First launch before consent
+on:
+  push:
+    branches: [verification/first-run-4951350ef8]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  first-launch:
+    if: github.repository == 'smell-of-curry/cinnabar'
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Retrieve the exact Mac artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(uname -m)" = arm64
+          gh run download 52007783042 --repo smell-of-curry/cinnabar -n personal-macos-arm64 --dir "$RUNNER_TEMP/review"
+      - name: Verify the archive and launch the packaged client without signing in
+        run: |
+          cd "$RUNNER_TEMP/review"
+          echo '11475a918b2e1d98907a9b2d170b27dda7b5f035d5762f90bca50d8668db24e5  Cinnabar-Personal-arm64.zip' | shasum -a 256 -c -
+          ditto -x -k Cinnabar-Personal-arm64.zip .
+          codesign --verify --deep --strict 'Cinnabar Personal.app'
+          python3 "$GITHUB_WORKSPACE/.github/consent-check.py" 'Cinnabar Personal.app/Contents/MacOS/cinnabar'
