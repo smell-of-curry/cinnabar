@@ -281,7 +281,7 @@ class ReleaseDownloadsTests(unittest.TestCase):
                 self.assertIn(f"{platform}-{arch}", keys)
 
     def test_windows_job_retains_the_workflow_source_working_directory(self):
-        workflow = (PACKAGING.parent / ".github/workflows/package.yml").read_text()
+        workflow = (PACKAGING.parent / ".github/upstream-workflows/package.yml").read_text()
         global_defaults = re.search(r"(?m)^defaults:\n((?:^  .*\n)+)", workflow)
         self.assertIsNotNone(global_defaults, "workflow run defaults are missing")
         source = re.search(r"(?m)^    working-directory:\s*(.+)$", global_defaults[1])

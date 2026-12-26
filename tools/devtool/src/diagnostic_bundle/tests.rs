@@ -514,7 +514,7 @@ fn archive_members(root: &Path) -> std::collections::BTreeMap<String, String> {
             let mut member = zip.by_index(index).unwrap();
             let mut text = String::new();
             member.read_to_string(&mut text).unwrap();
-            (member.name().to_owned(), text)
+            (member.name().unwrap().into_owned(), text)
         })
         .collect()
 }

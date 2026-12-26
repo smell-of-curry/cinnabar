@@ -37,7 +37,7 @@ wholesym = "0.8"
 tokio.workspace = true
 regex = "1"
 tempfile = "3"
-zip = { version = "7", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 thiserror.workspace = true
 test-instructions = { path = "../../crates/test-instructions" }
 workspace-declarations = { path = "../workspace-declarations" }

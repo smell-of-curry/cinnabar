@@ -19,7 +19,7 @@ SIGNING_SECRETS = (
 
 def signing_step():
     """Read the executable signing step so the fixture exercises the published workflow."""
-    workflow = (ROOT / ".github/workflows/package.yml").read_text()
+    workflow = (ROOT / ".github/upstream-workflows/package.yml").read_text()
     block = workflow.split("      - name: Build and sign the release APK\n", 1)[1]
     script = block.split("        run: |\n", 1)[1].split("\n      - ", 1)[0]
     return "\n".join(line[10:] for line in script.splitlines())

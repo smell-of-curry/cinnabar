@@ -30,7 +30,7 @@ pub fn read_pack(path: &Path, content_key: &str) -> Result<Pack> {
     let mut bytes = std::fs::read(path)?;
     let sha256 = format!("{:x}", Sha256::digest(&bytes));
     let mut zip = zip::ZipArchive::new(Cursor::new(&bytes))?;
-    if zip.len() == 1 && zip.by_index(0)?.name().to_lowercase().ends_with(".zip") {
+    if zip.len() == 1 && zip.by_index(0)?.name()?.to_lowercase().ends_with(".zip") {
         let mut nested = Vec::new();
         zip.by_index(0)?.read_to_end(&mut nested)?;
         drop(zip);
@@ -39,8 +39,11 @@ pub fn read_pack(path: &Path, content_key: &str) -> Result<Pack> {
     }
     let index = (0..zip.len())
         .find(|&index| {
-            zip.by_index(index)
-                .is_ok_and(|entry| entry.name().rsplit('/').next() == Some("manifest.json"))
+            zip.by_index(index).is_ok_and(|entry| {
+                entry
+                    .name()
+                    .is_ok_and(|name| name.rsplit('/').next() == Some("manifest.json"))
+            })
         })
         .context("pack has no manifest.json")?;
     let mut manifest = Vec::new();

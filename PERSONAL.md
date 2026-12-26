@@ -6,7 +6,7 @@ This is an independent noncommercial fork of Cinnabar v0.4.1 for personal play. 
 
 The account core rejects both presence flags. It never starts the Cinnabar player connection or optional Xbox title activity. Roster lookups, shared emotes and cosmetics, marketplace delivery, automatic mod and client updates, and Discord activity and joins are disabled. The Microsoft inbox keeps explicit read and delete commands. Promotional impression, click and dismissal reports are dropped. These choices are enforced in the program even when importing settings.
 
-This is still an online game client. It can contact Microsoft, Xbox, Minecraft services, Mojang's asset source on GitHub, image hosts, and game servers. Players and servers can still see game activity. Local world hosting, server content and optional imported mods have their own risks. Keep imported code and untrusted resource packs out of this installation. Logs, crash dumps and owner-only account files are sensitive. Never upload the data folder.
+This is still an online game client. It can contact Microsoft, Xbox, Minecraft services, Mojang's asset source on GitHub, image hosts, and game servers. Players and servers can still see game activity. Multiplayer defaults off for new local worlds. Enabling it can advertise eligible worlds to Xbox friends and friends of friends. Check this preference on imported worlds. Server content and optional imported mods have their own risks. Keep imported code and untrusted resource packs out of this installation. Logs, crash dumps and owner-only account files are sensitive. Never upload the data folder.
 
 ## Personal builds
 

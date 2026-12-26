@@ -221,47 +221,28 @@ fn keyboard_overlay_rows_show_readable_bindings_and_reset_controls() {
 }
 
 #[test]
-fn passive_clients_keep_mod_checks_without_app_update_controls() {
-    use launcher::menu::settings_options::{
-        AUTO_UPDATE_OPTION, INSTALL_ON_QUIT_OPTION, UPDATE_CHANNEL_OPTION,
-    };
-    let mut view = MenuView::new(true, "Player".into());
-    view.updates.active = false;
-    let (_, hits, _) = paint(HashMap::new(), |canvas| {
-        let mut content = Content {
-            canvas,
-            view: &view,
-            span: [100.0, 900.0],
-            column_width: 800.0,
-            y: 100.0,
-            translate: &|_| None,
-            nested: false,
-        };
-        sections::draw(
-            &mut content,
-            launcher::menu::settings_sections::SettingSection::Updates,
-        )
-        .unwrap();
-    });
-    let update_options = [
-        AUTO_UPDATE_OPTION,
-        INSTALL_ON_QUIT_OPTION,
-        UPDATE_CHANNEL_OPTION,
-    ];
-    assert!(!hits.iter().any(|(action, _)| {
-        match action {
-            MenuAction::SettingsOption(index, _) => update_options
-                .iter()
-                .any(|option| SETTINGS_OPTIONS[*index as usize].name == option.name),
-            MenuAction::Update(_) => true,
-            _ => false,
-        }
-    }));
-    for setting in [SettingId::ModUpdateChecks, SettingId::ModAutoUpdate] {
-        assert!(hits.iter().any(|(action, _)| matches!(action,
-            MenuAction::SettingsOption(index, 0)
-                if usize::from(*index) == setting.index()
-        )));
+fn personal_build_exposes_only_manual_update_guidance() {
+    for active in [false, true] {
+        let mut view = MenuView::new(true, "Player".into());
+        view.updates.active = active;
+        let (_, hits, nodes) = paint(HashMap::new(), |canvas| {
+            let mut content = Content {
+                canvas,
+                view: &view,
+                span: [100.0, 900.0],
+                column_width: 800.0,
+                y: 100.0,
+                translate: &|_| None,
+                nested: false,
+            };
+            sections::draw(&mut content, SettingSection::Updates).unwrap();
+        });
+        assert!(hits.is_empty());
+        assert!(
+            rendered_text(&nodes)
+                .to_lowercase()
+                .contains("installreviewedbuilds")
+        );
     }
 }
 
@@ -692,9 +673,9 @@ fn chat_section_draws_all_chat_panel_options_and_reset() {
     }
 }
 
-/// Every Discord option is reachable from the Social → Discord tab and has a shared reset.
+/// A visible privacy notice replaces the Discord controls.
 #[test]
-fn discord_section_draws_all_presence_options_and_reset() {
+fn personal_build_has_no_discord_controls() {
     let view = MenuView::new(true, "Player".into());
     for width in [400.0, 800.0] {
         let (_, hits, nodes) = paint(HashMap::new(), |canvas| {
@@ -709,33 +690,8 @@ fn discord_section_draws_all_presence_options_and_reset() {
             };
             sections::draw(&mut content, SettingSection::Discord).unwrap();
         });
-        for panel in [SettingPanel::Discord, SettingPanel::DiscordDetails] {
-            for option in panel.options() {
-                assert!(
-                    hits.iter().any(|(action, _)| match action {
-                        MenuAction::SettingsOption(index, _)
-                        | MenuAction::SettingsDropdown(index) => {
-                            usize::from(*index) == option.id.index()
-                        }
-                        _ => false,
-                    }),
-                    "missing control for {:?}",
-                    option.id
-                );
-            }
-        }
-        assert!(hits.iter().any(|(action, _)| {
-            *action
-                == MenuAction::SettingsResetGroup(
-                    launcher::menu::settings_options::SettingsGroup::Discord,
-                )
-        }));
-        let labels = rendered_text(&nodes).to_ascii_lowercase();
-        assert!(labels.contains("discordrichpresence"));
-        assert!(labels.contains("activitydetails"));
-        assert!(labels.contains("showserverandworlddetails"));
-        assert!(!labels.contains("discord.settings."));
-        assert!(!labels.contains(".description"));
+        assert!(hits.is_empty());
+        assert!(rendered_text(&nodes).to_lowercase().contains("discord"));
     }
 }
 

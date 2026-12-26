@@ -711,7 +711,8 @@ pub fn read_pack_info(bytes: &[u8]) -> Option<PackInfo> {
     }
     let inner = archive
         .file_names()
+        .filter_map(|n| n.ok())
         .find(|name| name.ends_with(".mcpack"))?
-        .to_owned();
+        .into_owned();
     read_pack_info(&read(&mut archive, &inner)?)
 }

@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    needs: privacy
     if: github.repository == 'smell-of-curry/cinnabar'
     runs-on: macos-15
     timeout-minutes: 120
@@ -87,4 +88,5 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y libwayland-dev libxkbcommon-dev libasound2-dev libudev-dev
           rustup toolchain install
-          cargo test --locked -p launcher -p launcher-host --lib -- personal_build resolves_macos_app_bundle the_launcher_core_serves_control_and_signs_in_only_when_validated
+          cargo test --locked -p launcher -p launcher-host -p oreui --lib -- personal_build resolves_macos_app_bundle the_launcher_core_serves_control_and_signs_in_only_when_validated
+          cargo test --locked -p resource-pack -p shaderpack -p assets --lib -- zip cached_pack_metadata vanilla_pack

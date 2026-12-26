@@ -292,7 +292,11 @@ impl Workspace {
         let bytes: Arc<[u8]> = bytes.into();
         let mut archive =
             zip::ZipArchive::new(Cursor::new(Arc::clone(&bytes))).map_err(|e| e.to_string())?;
-        let names: Vec<String> = archive.file_names().map(str::to_owned).collect();
+        let names: Vec<String> = archive
+            .file_names()
+            .map(|n| n.map(|s| s.into_owned()))
+            .collect::<Result<_, _>>()
+            .map_err(|e| e.to_string())?;
         let root = pack_root(&names.iter().map(String::as_str).collect::<Vec<_>>());
         let mut paths = BTreeMap::new();
         for name in names.iter().filter(|name| !name.ends_with('/')) {

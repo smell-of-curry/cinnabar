@@ -61,7 +61,7 @@ pub(super) fn plan<R: Read + Seek>(
     let (mut total_expanded, mut total_compressed) = (0u64, 0u64);
     for index in 0..zip.len() {
         let entry = zip.by_index_raw(index).map_err(zip_error)?;
-        let raw = entry.name().to_owned();
+        let raw = entry.name().map_err(zip_error)?.into_owned();
         let (expanded, compressed) = (entry.size(), entry.compressed_size());
         let (parts, directory) = validate_name(&raw, expanded)?;
         record_nodes(&mut nodes, &raw, &parts, directory)?;

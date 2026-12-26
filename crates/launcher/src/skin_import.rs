@@ -91,11 +91,11 @@ impl<T: AsRef<[u8]>> SkinPackReader<T> {
             let file = zip
                 .by_index_raw(index)
                 .map_err(|_| SkinImportError::Archive)?;
-            let name = file.name();
+            let name = file.name().map_err(|_| SkinImportError::Archive)?;
             if file.is_dir() {
                 continue;
             }
-            if !safe_path(name)
+            if !safe_path(&name)
                 || !paths.insert(name.to_ascii_lowercase())
                 || file.encrypted()
                 || file.is_symlink()
@@ -111,7 +111,7 @@ impl<T: AsRef<[u8]>> SkinPackReader<T> {
                 return Err(SkinImportError::TooLarge);
             }
             if name == "skins.json" || name.ends_with("/skins.json") {
-                catalogs.push(name.to_owned());
+                catalogs.push(name.into_owned());
             }
         }
         if catalogs.len() != 1 {

@@ -80,3 +80,11 @@ fn world_options_numeric_bounds_reject_values_the_server_cannot_apply() {
     assert!(!WorldOption::SimulationDistance.accepts(3));
     assert!(!WorldOption::SimulationDistance.accepts(13));
 }
+
+#[test]
+fn personal_build_requires_opt_in_for_world_hosting() {
+    let mut world = WorldOptions::default();
+    assert!(!world.enabled(WorldOption::Multiplayer));
+    assert!(world.set(WorldOption::Multiplayer, 1));
+    assert!(world.enabled(WorldOption::Multiplayer));
+}

@@ -12,7 +12,7 @@ doctest = false
 thiserror.workspace = true
 
 [dev-dependencies]
-zip = { version = "7", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [lints]
 workspace = true

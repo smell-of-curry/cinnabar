@@ -35,7 +35,7 @@ resource-pack = { path = "../resource-pack", features = ["test-support"] }
 block-transform = { path = "../block-transform" }
 sim = { path = "../sim" }
 json-ui = { path = "../json-ui" }
-zip = { version = "7", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 tempfile = "3"
 
 [lints]

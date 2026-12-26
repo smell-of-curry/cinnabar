@@ -18,9 +18,10 @@ pub fn cached_pack_metadata(reader: impl Read + Seek) -> Option<CachedPackMetada
     let mut archive = ZipArchive::new(reader).ok()?;
     let manifest = archive
         .file_names()
-        .filter(|name| *name == "manifest.json" || name.ends_with("/manifest.json"))
+        .filter_map(Result::ok)
+        .filter(|name| name.as_ref() == "manifest.json" || name.ends_with("/manifest.json"))
         .min_by(|left, right| left.len().cmp(&right.len()).then_with(|| left.cmp(right)))?
-        .to_owned();
+        .into_owned();
     let bytes = read(&mut archive, &manifest, MAX_MANIFEST_BYTES)?;
     let mut metadata = super::read_metadata(&bytes).ok()??;
     let prefix = manifest.strip_suffix("manifest.json")?;

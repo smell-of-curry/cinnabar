@@ -74,7 +74,7 @@ printf '%s\\n' "${content#names }"
 
 def step(name):
     """Reads the release step's executable shell so assertions exercise publication behavior."""
-    workflow = (ROOT / ".github/workflows/package.yml").read_text()
+    workflow = (ROOT / ".github/upstream-workflows/package.yml").read_text()
     block = workflow.split(f"      - name: {name}\n", 1)[1]
     script = block.split("        run: |\n", 1)[1].split("\n      - name: ", 1)[0]
     return "\n".join(line[10:] for line in script.splitlines())

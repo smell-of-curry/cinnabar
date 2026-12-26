@@ -158,7 +158,7 @@ impl Preferences {
 }
 
 impl Default for Preferences {
-    /// Checks default on; installation on exit needs a separate opt-in.
+    /// Personal installs use reviewed manual builds.
     fn default() -> Self {
         Self::DEFAULT
     }

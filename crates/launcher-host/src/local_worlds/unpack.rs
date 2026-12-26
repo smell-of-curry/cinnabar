@@ -290,7 +290,7 @@ fn plan_extraction(
     let (mut total, mut compressed) = (0u64, 0u64);
     for index in 0..zip.len() {
         let entry = zip.by_index_raw(index).map_err(|_| corrupt(label))?;
-        let name = entry.name().to_owned();
+        let name = entry.name().map_err(|_| corrupt(label))?.into_owned();
         let target = entry_target(root, &name, label)?;
         if entry.is_dir() {
             dirs.insert(target);

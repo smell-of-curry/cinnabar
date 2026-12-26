@@ -34,7 +34,7 @@ image.workspace = true
 tempfile = "3"
 test-time = { path = "../test-time" }
 launcher = { path = "../launcher", features = ["test-support"] }
-zip = { version = "7", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [lints]
 workspace = true

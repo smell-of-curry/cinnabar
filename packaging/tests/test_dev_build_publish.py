@@ -41,7 +41,7 @@ def condition(block, indent):
 
 def publish_scripts(published):
     """Returns the shell of each publish-job step that runs, given whether the build was already up."""
-    job = (ROOT / ".github/workflows/dev-build.yml").read_text().split("\n  publish:\n", 1)[1]
+    job = (ROOT / ".github/upstream-workflows/dev-build.yml").read_text().split("\n  publish:\n", 1)[1]
     header, *steps = job.split("\n      - ")
 
     def runs(expression):

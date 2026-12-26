@@ -16,6 +16,10 @@ pub(super) fn draw(content: &mut Content<'_, '_>) -> Result<(), PaintError> {
             "Install reviewed builds manually. App and mod update checks are off.",
         );
     }
+    upstream_controls(content)
+}
+
+fn upstream_controls(content: &mut Content<'_, '_>) -> Result<(), PaintError> {
     content.heading("Updates", "")?;
     app(content)?;
     content.heading("Mods", "")?;

@@ -22,12 +22,12 @@ ring = "=0.17.14"
 anyhow.workspace = true
 protocol = { path = "../../crates/protocol" }
 serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = "=1.0.150"
+serde_json = "=1.0.157"
 server-experience = { path = "../../crates/server-experience" }
 toml = "0.9"
-url = "=2.5.8"
+url = "=2.5.9"
 wit-component.workspace = true
-zip = { version = "=7.2.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [dev-dependencies]
 experience-runtime = { path = "../../crates/experience-runtime" }

@@ -5,7 +5,7 @@ use launcher::menu::{
 };
 use std::collections::HashMap;
 
-/// Paints the selected section without clipping so tests can inspect its user-visible controls.
+/// Retain coverage for upstream controls separately from the fork’s real settings screen.
 fn render(view: &MenuView, width: f32) -> (Vec<MenuAction>, String) {
     let (_, hits, nodes) = paint(HashMap::new(), |canvas| {
         let mut content = Content {
@@ -17,10 +17,10 @@ fn render(view: &MenuView, width: f32) -> (Vec<MenuAction>, String) {
             translate: &|_| None,
             nested: false,
         };
-        super::super::sections::draw(
-            &mut content,
-            SettingSection::from_index(view.settings.section).unwrap(),
-        )
+        match SettingSection::from_index(view.settings.section).unwrap() {
+            SettingSection::Updates => upstream_controls(&mut content),
+            section => super::super::sections::draw(&mut content, section),
+        }
         .unwrap();
     });
     let text = nodes
@@ -263,7 +263,7 @@ fn download_bar_stays_inside_its_row() {
             translate: &|_| None,
             nested: false,
         };
-        super::super::sections::draw(&mut content, SettingSection::Updates).unwrap();
+        upstream_controls(&mut content).unwrap();
     });
     let solids = crate::test_support::solids(&nodes);
     let track = solids

@@ -23,14 +23,14 @@ serde_json = "1"
 sha2.workspace = true
 thiserror.workspace = true
 uuid = { workspace = true, features = ["serde"] }
-zip = { version = "7", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 zeroize = "1"
 zip-footer = { path = "../zip-footer" }
 
 [dev-dependencies]
 criterion.workspace = true
 image.workspace = true
-zip = { version = "7", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [[bench]]
 name = "pack_join"

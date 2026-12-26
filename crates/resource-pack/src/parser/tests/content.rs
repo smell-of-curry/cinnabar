@@ -176,7 +176,8 @@ fn server_content_still_rejects_corrupt_stored_data() {
         .unwrap()
         .by_name(path)
         .unwrap()
-        .data_start() as usize;
+        .data_start()
+        .unwrap() as usize;
     archive[offset] ^= 1;
     let pack = validate_fixture(archive, "").unwrap();
     assert_eq!(pack.read_file(path), Err(AdmissionError::InvalidFileData));

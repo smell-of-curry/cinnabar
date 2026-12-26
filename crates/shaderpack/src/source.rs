@@ -203,7 +203,7 @@ impl PackSource {
         })?;
         let path = archive_path.as_path();
         let mut archive = open_archive(path, limits)?;
-        let prefix = shaders_prefix(archive.file_names())
+        let prefix = shaders_prefix(archive.file_names().filter_map(Result::ok))
             .ok_or_else(|| PackError::NotAShaderPack(path.to_path_buf()))?;
         let mut budget = Budget::new(limits);
         let mut files = BTreeMap::new();
@@ -211,6 +211,8 @@ impl PackSource {
             // Filter by name first so unread entries never need a decryptor or codec.
             let Some(rel) = archive
                 .name_for_index(i)
+                .and_then(Result::ok)
+                .as_deref()
                 .and_then(|name| name.strip_prefix(prefix.as_str()))
                 .filter(|rel| {
                     !rel.is_empty()
@@ -315,10 +317,10 @@ fn relative_key(path: &Path) -> io::Result<String> {
 }
 
 /// The entry prefix ending in `shaders/` at the archive root or under one top-level folder.
-fn shaders_prefix<'a>(names: impl Iterator<Item = &'a str>) -> Option<String> {
+fn shaders_prefix(names: impl Iterator<Item = impl AsRef<str>>) -> Option<String> {
     let mut best: Option<String> = None;
     for name in names {
-        let parts: Vec<&str> = name.split('/').collect();
+        let parts: Vec<&str> = name.as_ref().split('/').collect();
         let prefix = if parts.len() > 1 && parts[0] == "shaders" {
             "shaders/".to_string()
         } else if parts.len() > 2 && parts[1] == "shaders" {
@@ -338,7 +340,7 @@ fn shaders_prefix<'a>(names: impl Iterator<Item = &'a str>) -> Option<String> {
 /// the entry names.
 pub(crate) fn zip_holds_pack(path: &Path) -> bool {
     open_archive(path, LoadLimits::DEFAULT)
-        .is_ok_and(|archive| shaders_prefix(archive.file_names()).is_some())
+        .is_ok_and(|archive| shaders_prefix(archive.file_names().filter_map(Result::ok)).is_some())
 }
 
 /// Recognises binary asset extensions without regard to case.

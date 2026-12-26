@@ -30,15 +30,15 @@ fn third_person_self_visuals_default_off() {
     assert!(settings.f5_self_visuals());
 }
 
-/// Badge display defaults on and remains independent of advertising this client's presence.
+/// Old settings cannot re-enable the presence services.
 #[test]
-fn cinnabar_badge_display_is_independent_and_defaults_on() {
+fn personal_build_badges_and_presence_remain_off() {
     let mut settings = SettingsOptions::default();
-    assert_eq!(settings.value(SettingId::CinnabarBadges), 1);
-    settings.set(SettingId::CinnabarVisible.index(), 0);
-    assert_eq!(settings.value(SettingId::CinnabarBadges), 1);
-    settings.set(SettingId::CinnabarBadges.index(), 0);
-    assert_eq!(settings.value(SettingId::CinnabarVisible), 0);
+    for id in [SettingId::CinnabarBadges, SettingId::CinnabarVisible] {
+        assert_eq!(settings.value(id), 0);
+        settings.set(id.index(), 1);
+        assert_eq!(settings.value(id), 0);
+    }
     let network: Vec<_> = SettingPanel::GeneralNetwork
         .options()
         .map(|option| option.id)

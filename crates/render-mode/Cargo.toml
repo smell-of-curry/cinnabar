@@ -38,7 +38,7 @@ player-state = { path = "../player-state" }
 tempfile = "3"
 test-alloc = { path = "../test-alloc" }
 test-time = { path = "../test-time" }
-zip = { version = "7", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [lints]
 workspace = true

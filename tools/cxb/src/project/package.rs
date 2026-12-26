@@ -119,7 +119,7 @@ fn verify(bytes: &[u8]) -> Result<(Index, BTreeMap<String, Vec<u8>>)> {
     let mut remaining = MAX_EXPANDED_BYTES;
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
-        let path = file.name().to_owned();
+        let path = file.name()?.into_owned();
         ensure!(
             path.split('/').all(|part| !part.is_empty()
                 && part != "."

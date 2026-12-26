@@ -221,8 +221,9 @@ impl Source {
         let raw = zip
             .by_index_raw(archive_index)
             .map_err(|_| AdmissionError::InvalidFileData)?;
-        let end = raw.data_start().checked_add(raw.compressed_size());
-        let range = usize::try_from(raw.data_start())
+        let start = raw.data_start().ok_or(AdmissionError::InvalidFileData)?;
+        let end = start.checked_add(raw.compressed_size());
+        let range = usize::try_from(start)
             .ok()
             .zip(end.and_then(|end| usize::try_from(end).ok()))
             .map(|(start, end)| start..end);

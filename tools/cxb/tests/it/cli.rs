@@ -259,7 +259,11 @@ fn shared_texture_and_drawing_asset_is_packaged_once() {
     );
     let archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
     assert_eq!(
-        archive.file_names().filter(|path| *path == texture).count(),
+        archive
+            .file_names()
+            .map(Result::unwrap)
+            .filter(|path| path.as_ref() == texture)
+            .count(),
         1
     );
 }

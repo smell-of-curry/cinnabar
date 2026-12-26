@@ -46,7 +46,7 @@ update-installer = { path = "../update-installer" }
 update-manifest = { path = "../update-manifest" }
 ui = { path = "../ui" }
 url = "2"
-zip = { version = "7", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 # iOS has no second process for a crash monitor, and these crates have no iOS fault handler.
 [target.'cfg(not(target_os = "ios"))'.dependencies]
